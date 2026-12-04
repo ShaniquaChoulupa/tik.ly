@@ -1,0 +1,9 @@
+Package: net.example.legacyredirect
+Name: Legacy API Redirect
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Redirect musical.ly legacy API requests to a replacement backend
+Maintainer: Hobbyist
+Author: Hobbyist
+Section: Tweaks
+Depends: mobilesubstrate
