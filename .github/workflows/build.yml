@@ -1,4 +1,42 @@
-
 name: Build tweak
-on: [push, workflow_dispatch]
-jobs: {build: {runs-on: macos-latest, steps: [{uses: actions/checkout@v4}, {name: "Install Theos", run: "git clone --depth 1 https://github.com/theos/theos.git $GITHUB_WORKSPACE/theos\necho THEOS=$GITHUB_WORKSPACE/theos >> $GITHUB_ENV\necho $GITHUB_WORKSPACE/theos/bin >> $GITHUB_PATH"}, {name: "Install dpkg", run: "brew install dpkg || true"}, {name: "Build package", run: "export PATH=$THEOS/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\nchmod +x $THEOS/bin/dm.pl\nwhich dm.pl\nmake package FINALPACKAGE=1"}, {uses: actions/upload-artifact@v4, with: {name: "LegacyRedirect-deb", path: "packages/*.deb", if-no-files-found: "error"}}]}}
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          git clone --depth 1 --recursive https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
+          echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
+          echo "$GITHUB_WORKSPACE/theos/bin" >> "$GITHUB_PATH"
+
+      - name: Install build dependencies
+        run: |
+          brew update || true
+          brew install dpkg ldid || true
+          BREW_BIN="$(brew --prefix)/bin"
+          echo "$BREW_BIN" >> "$GITHUB_PATH"
+
+      - name: Build package
+        run: |
+          export PATH="$THEOS/bin:$(brew --prefix)/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+          if [ -f "$THEOS/bin/dm.pl" ]; then
+            chmod +x "$THEOS/bin/dm.pl"
+          fi
+          which dm.pl || true
+          ls -la "$THEOS/sdks" || true
+          make package FINALPACKAGE=1
+
+      - name: Upload DEB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LegacyRedirect-deb
+          path: packages/*.deb
+          if-no-files-found: error
