@@ -1,4 +1,4 @@
 
 name: Build tweak
 on: [push, workflow_dispatch]
-jobs: {build: {runs-on: macos-latest, steps: [{uses: actions/checkout@v4}, {name: "Install Theos", run: "git clone --depth 1 https://github.com/theos/theos.git $GITHUB_WORKSPACE/theos\necho THEOS=$GITHUB_WORKSPACE/theos >> $GITHUB_ENV\necho $GITHUB_WORKSPACE/theos/bin >> $GITHUB_PATH"}, {name: "Build package", run: "make package FINALPACKAGE=1"}, {uses: actions/upload-artifact@v4, with: {name: "LegacyRedirect-deb", path: "packages/*.deb", if-no-files-found: "error"}}]}}
+jobs: {build: {runs-on: macos-latest, steps: [{uses: actions/checkout@v4}, {name: "Install Theos", run: "git clone --depth 1 https://github.com/theos/theos.git $GITHUB_WORKSPACE/theos\necho THEOS=$GITHUB_WORKSPACE/theos >> $GITHUB_ENV\necho $GITHUB_WORKSPACE/theos/bin >> $GITHUB_PATH"}, {name: "Install dpkg", run: "brew install dpkg"}, {name: "Build package", run: "make package FINALPACKAGE=1"}, {uses: actions/upload-artifact@v4, with: {name: "LegacyRedirect-deb", path: "packages/*.deb", if-no-files-found: "error"}}]}}
